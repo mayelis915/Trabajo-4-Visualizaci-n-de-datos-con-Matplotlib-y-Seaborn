@@ -1,0 +1,123 @@
+# superstore_visualizations.ipynb
+
+# ==============================
+# 1. Importar librerías
+# ==============================
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import numpy as np
+
+# Configuración estética para Seaborn
+sns.set(style="whitegrid")
+plt.rcParams['figure.figsize'] = (10, 6)
+
+# ==============================
+# 2. Cargar dataset
+# ==============================
+df = pd.read_csv("/workspace/superstore_dataset2012.csv")
+
+# Exploración inicial
+print(df.head())
+print(df.info())
+print(df.isnull().sum())
+
+# Convertir columnas de fecha si existen
+if 'Order Date' in df.columns:
+    df['Order Date'] = pd.to_datetime(df['Order Date'])
+
+# ==============================
+# 3. Visualizaciones univariantes
+# ==============================
+
+# 3.1 Histograma de Ventas (Matplotlib)
+plt.figure()
+plt.hist(df['Sales'], bins=30, color='skyblue', edgecolor='black')
+plt.title("Distribución de Ventas")
+plt.xlabel("Ventas")
+plt.ylabel("Frecuencia")
+plt.show()
+
+# 3.2 Boxplot de Beneficio por Categoría (Seaborn)
+plt.figure()
+sns.boxplot(x='Category', y='Profit', data=df, palette='Set2')
+plt.title("Distribución de Beneficio por Categoría")
+plt.xlabel("Categoría")
+plt.ylabel("Beneficio")
+plt.show()
+
+# ==============================
+# 4. Visualizaciones bivariantes
+# ==============================
+
+# 4.1 Scatterplot Ventas vs Beneficio (Matplotlib)
+plt.figure()
+plt.scatter(df['Sales'], df['Profit'], alpha=0.6, c='green')
+plt.title("Relación Ventas vs Beneficio")
+plt.xlabel("Ventas")
+plt.ylabel("Beneficio")
+plt.show()
+
+# 4.2 Regplot con Seaborn (Bivariado)
+plt.figure()
+sns.regplot(x='Sales', y='Profit', data=df, scatter_kws={'alpha':0.5}, line_kws={'color':'red'})
+plt.title("Regresión Ventas vs Beneficio")
+plt.xlabel("Ventas")
+plt.ylabel("Beneficio")
+plt.show()
+
+# ==============================
+# 5. Visualización multivariante
+# ==============================
+
+# 5.1 Heatmap de correlación
+numeric_cols = df.select_dtypes(include=np.number)
+plt.figure()
+sns.heatmap(numeric_cols.corr(), annot=True, cmap='coolwarm')
+plt.title("Mapa de calor de correlaciones")
+plt.show()
+
+# 5.2 Pairplot (opcional para subset de variables)
+sns.pairplot(df[['Sales', 'Profit', 'Quantity']], kind='scatter', diag_kind='kde')
+plt.show()
+
+# ==============================
+# 6. Subplots combinando varias visualizaciones
+# ==============================
+fig, axes = plt.subplots(2, 2, figsize=(14,10))
+
+# Histograma de ventas
+axes[0,0].hist(df['Sales'], bins=30, color='skyblue', edgecolor='black')
+axes[0,0].set_title("Distribución de Ventas")
+
+# Boxplot beneficio por categoría
+sns.boxplot(x='Category', y='Profit', data=df, palette='Set2', ax=axes[0,1])
+axes[0,1].set_title("Beneficio por Categoría")
+
+# Scatterplot ventas vs beneficio
+axes[1,0].scatter(df['Sales'], df['Profit'], alpha=0.6, c='green')
+axes[1,0].set_title("Ventas vs Beneficio")
+axes[1,0].set_xlabel("Ventas")
+axes[1,0].set_ylabel("Beneficio")
+
+# Heatmap correlación
+sns.heatmap(numeric_cols.corr(), annot=True, cmap='coolwarm', ax=axes[1,1])
+axes[1,1].set_title("Mapa de calor de correlación")
+
+plt.suptitle("Resumen Visualizaciones Superstore Dataset", fontsize=16)
+plt.tight_layout(rect=[0, 0.03, 1, 0.95])
+plt.show()
+
+# ==============================
+# 7. Guardar figura como archivo
+# ==============================
+fig.savefig("/workspace/visualizaciones_superstore.png", dpi=300)
+
+# ==============================
+# 8. Comentarios y conclusiones
+# ==============================
+# - El histograma muestra que la mayoría de ventas están concentradas en valores bajos.
+# - El boxplot indica que ciertas categorías tienen beneficios negativos o outliers.
+# - El scatterplot y regplot muestran que no hay relación lineal perfecta entre ventas y beneficio.
+# - El heatmap revela correlaciones importantes, especialmente entre Sales y Profit.
+# - Las visualizaciones combinadas en subplots permiten comparar diferentes aspectos del dataset en una sola figura.
